@@ -1,8 +1,10 @@
 const RunService = game:GetService("RunService")
+const ReplStorage = game:GetService("ReplicatedStorage")
 const CollectionService = game:GetService("CollectionService")
 const UserInputService = game:GetService("UserInputService")
 const Players = game:GetService("Players")
 
+const network_event = ReplStorage.NetworkEvent
 const player = Players.LocalPlayer
 const camera = workspace.CurrentCamera
 const MAX_DISTANCE = 20
@@ -36,14 +38,23 @@ local function interactable_remove(instance)
 	table.remove(ray_params.IncludeInstances, table.find(ray_params.IncludeInstances, ray_params.IncludeInstances))
 end
 
+const INTERACT_TYPES = {
+	CLICK = 0,
+	KICK = 1,
+}
+
 local function input(input, game_processed)
+	if not current_target then return end
 	if game_processed then return end
+	local interact_type
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
-		if current_target then
-			print("Interacted with:", currentTarget.Name)
-			
-		end
+		print("Interacted with:", currentTarget.Name)
+		interact_type = INTERACT_TYPES.CLICK
+	elseif input.KeyCode == Enum.KeyCode.K then
+		interact_type = INTERACT_TYPES.KICK
 	end
+	client_event
+	network_event:FireServer(interact_type, current_target)
 end
 
 local function step()
