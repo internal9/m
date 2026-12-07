@@ -8,46 +8,61 @@ const camera = workspace.CurrentCamera
 const MAX_DISTANCE = 20
 const TAG_INTERACTABLE = "Interactable"
 
-const rayparams = RaycastParams.new()
-rayparams.FilterType = Enum.RaycastFilterType.Include
-rayparams.FilterDescendantsInstances = CollectionService:GetTagged(TAG_INTERACTABLE)
+const ray_params = RaycastParams.new()
+ray_params.IncludeInstances = CollectionService:GetTagged(TAG_INTERACTABLE)
 
-local currentTarget = nil
+local current_target = nil
 
-local function mousetarget()
-	const mousepos = UserInputService:GetMouseLocation()
-	const unitray = camera:ViewportPointToRay(mousePos.X, mousePos.Y)
-  const result = workspace:Raycast(unitRay.Origin, unitRay.Direction * MAX_DISTANCE, rayParams)
+local function highlight(thing)
+	
+end
+
+local function unhighlight(thing)
+
+end
+
+local function mouse_target()
+	const mouse_pos = UserInputService:GetMouseLocation()
+	const unit_ray = camera:ViewportPointToRay(mousepos.X, mousepos.Y)
+	const result = workspace:Raycast(unitRay.Origin, unit_ray.Direction * MAX_DISTANCE, ray_params)
 	return result and result.Instance or nil
 end
 
--- Check what the mouse is hovering over every frame
-RunService.RenderStepped:Connect(function()
-	const hitPart = getMouseTarget()
+local function interactable_add(instance)
+	table.insert(ray_params.IncludeInstances, instance)
+end
 
-	if hitPart == currentTarget then return end
-		currentTarget = hitPart
-		if currentTarget and currentTarget:HasTag("Interactable") then
-			print("Hovering over:", currentTarget.Name)
-			-- Add Highlight or UI prompt logic here
-	  end
-end)
+local function interactable_remove(instance)
+	table.remove(ray_params.IncludeInstances, table.find(ray_params.IncludeInstances, ray_params.IncludeInstances))
+end
 
--- Detect click to interact
-UserInputService.InputBegan:Connect(function(input, gameProcessed)
-	if gameProcessed then return end
-
+local function input(input, game_processed)
+	if game_processed then return end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
-		if currentTarget and currentTarget:HasTag(TAG_INTERACTABLE) then
+		if current_target then
 			print("Interacted with:", currentTarget.Name)
-			-- Fire a RemoteEvent to the server here to validate and run the action
+			
 		end
 	end
-end)
+end
+
+local function step()
+	const hit_part = mouse_target()
+	if hitpart == current_target then return end
+	if current_target then unhighlight(current_target) end
+	current_target = hit_part
+	if current_target and current_target:HasTag(TAG_INTERACTABLE) then
+		highlight(current_target)
+	end
+end
 
 local function init()
-  CollectionService:GetInstanceAddedSignal(TAG_INTERACTABLE):Connect(function()
-
-  end)
+	CollectionService:GetInstanceAddedSignal(TAG_INTERACTABLE):Connect(interactable_add)
+	CollectionService:GetInstanceAddedSignal(TAG_INTERACTABLE):Connect(interactable_remove)
+	RunService.RenderStepped:Connect(step)
+	UserInputService.InputBegan:Connect(input)
+	for _, instance in CollectionService:GetTagged(TAG_INTERACTABLE) do
+		interactable_add(instance)
+	end
 end
 init()
