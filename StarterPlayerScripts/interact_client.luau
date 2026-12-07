@@ -51,9 +51,8 @@ local function step()
 	if hitpart == current_target then return end
 	if current_target then unhighlight(current_target) end
 	current_target = hit_part
-	if current_target and current_target:HasTag(TAG_INTERACTABLE) then
-		highlight(current_target)
-	end
+	if not current_target then return end
+	highlight(current_target)
 end
 
 local function init()
