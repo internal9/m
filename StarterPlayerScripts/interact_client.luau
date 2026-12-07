@@ -4,14 +4,12 @@ const CollectionService = game:GetService("CollectionService")
 const UserInputService = game:GetService("UserInputService")
 const Players = game:GetService("Players")
 
-const network_event = ReplStorage.NetworkEvent
+const server_event = ReplStorage.ServerEvent
 const player = Players.LocalPlayer
 const camera = workspace.CurrentCamera
 const MAX_DISTANCE = 20
 const TAG_INTERACTABLE = "Interactable"
-
 const ray_params = RaycastParams.new()
-ray_params.IncludeInstances = CollectionService:GetTagged(TAG_INTERACTABLE)
 
 local current_target = nil
 
@@ -54,7 +52,7 @@ local function input(input, game_processed)
 		interact_type = INTERACT_TYPES.KICK
 	end
 	client_event
-	network_event:FireServer(interact_type, current_target)
+	server_event:FireServer(interact_type, current_target)
 end
 
 local function step()
@@ -71,8 +69,6 @@ local function init()
 	CollectionService:GetInstanceAddedSignal(TAG_INTERACTABLE):Connect(interactable_remove)
 	RunService.RenderStepped:Connect(step)
 	UserInputService.InputBegan:Connect(input)
-	for _, instance in CollectionService:GetTagged(TAG_INTERACTABLE) do
-		interactable_add(instance)
-	end
+	ray_params.IncludeInstances = CollectionService:GetTagged(TAG_INTERACTABLE)
 end
 init()
