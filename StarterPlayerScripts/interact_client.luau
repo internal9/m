@@ -23,7 +23,7 @@ end
 
 local function mouse_target()
 	const mouse_pos = UserInputService:GetMouseLocation()
-	const unit_ray = camera:ViewportPointToRay(mousepos.X, mousepos.Y)
+	const unit_ray = camera:ViewportPointToRay(mouse_pos.X, mouse_pos.Y)
 	const result = workspace:Raycast(unitRay.Origin, unit_ray.Direction * MAX_DISTANCE, ray_params)
 	return result and result.Instance or nil
 end
