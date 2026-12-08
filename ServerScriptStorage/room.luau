@@ -14,6 +14,6 @@ local function init()
   for _, room_template in room_templates do
     room_template.PrimaryPart = room_template.start
   end
-  new_room(workspace.start_room.end.CFrame)
+  new_room(workspace.start_room.exits[1].CFrame)
 end
 init()
