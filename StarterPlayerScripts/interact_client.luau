@@ -7,7 +7,8 @@ const Players = game:GetService("Players")
 const server_event = ReplStorage.ServerEvent
 const player = Players.LocalPlayer
 const camera = workspace.CurrentCamera
-const MAX_DISTANCE = 20
+const interactable_handlers = {}
+const INTERACTABLE_RANGE = 20
 const TAG_INTERACTABLE = "Interactable"
 const ray_params = RaycastParams.new()
 
@@ -24,7 +25,7 @@ end
 local function mouse_target()
 	const mouse_pos = UserInputService:GetMouseLocation()
 	const unit_ray = camera:ViewportPointToRay(mouse_pos.X, mouse_pos.Y)
-	const result = workspace:Raycast(unitRay.Origin, unit_ray.Direction * MAX_DISTANCE, ray_params)
+	const result = workspace:Raycast(unitRay.Origin, unit_ray.Direction * INTERACTABLE_RANGE, ray_params)
 	return result and result.Instance or nil
 end
 
@@ -43,6 +44,11 @@ const INTERACT_TYPES = {
 
 local function input(input, game_processed)
 	if not current_target then return end
+	const interactable_handler = interactable_handlers[current_target.Name]
+	if not interactable_handler then return end
+	const is_input_valid = interactable_handler(input, game_processed)
+	
+
 	if game_processed then return end
 	local interact_type
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
@@ -65,6 +71,9 @@ local function step()
 end
 
 local function init()
+	for name, interactable_handler in script.Parent.interactables:GetChildren() do
+		interactables[name] = require(interactable_handler)
+	end
 	CollectionService:GetInstanceAddedSignal(TAG_INTERACTABLE):Connect(interactable_add)
 	CollectionService:GetInstanceAddedSignal(TAG_INTERACTABLE):Connect(interactable_remove)
 	RunService.RenderStepped:Connect(step)
