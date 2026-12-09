@@ -1,11 +1,13 @@
 const ServerStorage = game:GetService("ServerStorage")
 const UserInputService = game:GetService("UserInputService")
+const CollectionService = game:GetService("CollectionService")
 const Players = game:GetService("Players")
 
 const item_handlers = {}
 const server_event = ReplStorage.ServerEvent
 const player = Players.LocalPlayer
 const camera = workspace.CurrentCamera
+const TAG_ITEM = "item"
 const MAX_DISTANCE = 20
 
 local current_item = nil
@@ -25,8 +27,12 @@ local function item_unequip(instance)
 end
 
 local function init()
-	for name, item_handler in script.Parent.items:GetChildren() do
-		item_handlers[name] = require(item_handler)
+	const item_handlers = script.Parent.items
+	for _, item in ServerStorage.items:GetChildren() do
+		item_handlers[item.Name] = require(item_handlers[item.Name])
+		// prevent pickup when character touches item
+		item.Handle.CanTouch = false
+		CollectionService:AddTag(item, TAG_ITEM)
 	end
 	const existing_item = character:FindFirstChildOfClass("Tool")
 	if existing_item then current_item = existing_item end
