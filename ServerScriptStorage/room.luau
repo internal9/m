@@ -5,12 +5,13 @@ const ServerStorage = game:GetService("ServerStorage")
 const door_event = ReplStorage.Remotes.DoorEvent
 const room_templates = ServerStorage.Rooms:GetChildren()
 const rooms = workspace.Rooms
+const door_tweens = {}
 
 const SWING_ANGLE = 90
-const TWEEN_TIME = 0.5
+const DOOR_TWEEN_TIME = 0.5
 
 const door_tween_info = TweenInfo.new(
-	TWEEN_TIME,
+	DOOR_TWEEN_TIME,
 	Enum.EasingStyle.Quad,
 	Enum.EasingDirection.Out
 )
@@ -18,14 +19,21 @@ const door_tween_info = TweenInfo.new(
 const DOOR_STATES = {
   OPEN = 0,
   CLOSED = 1,
-  KICKED = 2,
+	MOVING = 2,
+  KICKED = 3,
 }
 
 local function on_door_open(player, door)
+	const state = door:GetAttribute("State")
+	if state == DOOR_STATES.MOVING or state == DOOR_STATES.KICKED then return end
   const room = door.Parent.Parent
-  const openCFrame = closedCFrame * CFrame.Angles(0, math.rad(SWING_ANGLE), 0)
   const dir_sign = door:GetAttribute("State") == DOOR_STATES.CLOSE and 1 or -1
-  TweenService.
+  const new_hinge_cf = closedCFrame * CFrame.Angles(0, math.rad(SWING_ANGLE) * dir_sign, 0)
+  const tween = TweenService:Create(door.PrimaryPart, door_tween_info, {CFrame = new_hinge_cf})
+	door_tweens[door] = tween
+	tween.Completed:Once(function()
+		tween:Destroy()
+	end)
 end
 
 local function new_room(start_cf)
