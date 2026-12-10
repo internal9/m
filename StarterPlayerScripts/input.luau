@@ -13,10 +13,10 @@ const TAG_INTERACTABLE = "Interactable"
 const ray_params = RaycastParams.new()
 
 const held_inputs = {}
+const active_action_callbacks = {}
+const current_items = {}
 
 local current_target = nil
-local current_item = nil
-local active_action_callback = nil
 
 local function toggle_run(is_input_start)
 	const RUN_SPEED, WALK_SPEED = 30, 16
@@ -43,19 +43,22 @@ local function default_action(is_input_start)
 	if is_input_start then
 		for input_combo, callback in default_actions.once do
 			if not matches_input_combo(input_combo) then continue end
-			callback(true)
+			callback(is_input_start)
 			return
 		end
 		for input_combo, callback in default_actions.continuous do
 			if not matches_input_combo(input_combo) then continue end
-			active_action_callback = callback
-			callback(true)
+			active_action_callbacks[input_combo] = callback
+			callback(is_input_start)
 			return
 		end
 	else
-		if not active_action_callback then return end
-		active_action_callback(false)
-		active_action_callback = nil
+		for input_combo, callback in active_action_callbacks do
+			if not matches_input_combo(input_combo) then continue end
+			active_action_callbacks[input_combo] = nil
+			callback(is_input_start)
+			return
+		end
 	end
 end
 
@@ -87,16 +90,23 @@ end
 
 local function on_input_end(input)
   const type = input.UserInputType
+	local key
   if type == Enum.UserInputType.Keyboard then
-    held_inputs[input.KeyCode] = nil
+		key = input.KeyCode
   elseif
      type == Enum.UserInputType.MouseButton1 or
      type == Enum.UserInputType.MouseButton2 or
      type == Enum.UserInputType.MouseButton3
   then
-    held_inputs[type] = nil
+    key = type
   end
 	default_action(false)
+	held_inputs[key] = nil
+end
+
+local function on_die()
+	table.clear(held_inputs)
+	for 
 end
 
 // reset all inputs on die or window release
@@ -112,5 +122,24 @@ local function init()
 	UserInputService.InputBegan:Connect(on_input_begin)
   UserInputService.InputEnded:Connect()
   UserInputService.WindowFocusReleased:Connect()
+	const character = player.Character or player.CharacterAdded:Wait()
+
+	player.CharacterAdded:Connect(function(character)
+		const humanoid = character:WaitForChild("Humanoid")
+		local signal_die, signal_destroy
+		signal_die = humanoid.Died:Once(function()
+				signal_die:Destroy()
+				signal_destroy:Destroy()
+				signal_die, signal_destroy = nil
+				on_die()
+		end
+		signal_destroy = humanoid.AncestryChanged:Once(function(_, newParent)
+				if humanoid:IsDescendantOf(workspace) then return end
+				signal_die:Destroy()
+				signal_destroy:Destroy()
+				signal_die, signal_destroy = nil
+				on_die()
+		end)
+	end
 end
 init()
