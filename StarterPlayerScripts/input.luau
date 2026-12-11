@@ -81,8 +81,16 @@ local function on_input_begin(input, processed)
   then
     held_inputs[type] = true
   end
+	local was_target_processed = false
   if current_target then
-		
+		if current_target:HasTag(TAG_INTERACTABLE) then
+
+		end
+		if current_target:HasTag(TAG_ITEM) then
+			if type == Enum.UserInputType.MouseButton1 then
+				item.pickup(instance.Name, instance)
+			end			
+		end
 	else
 		default_action(true)
 	end
