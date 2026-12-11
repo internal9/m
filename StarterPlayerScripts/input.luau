@@ -60,37 +60,35 @@ local function matches_input_combo(combo)
 	return true
 end
 
-local function update_default_actions(is_starting)
+local function process_inputs(is_starting, actions, instance)
 	if is_starting then
-		for combo, callback in default_actions.once do
-			if matches_input_combo(combo) then
-				callback(true)
-				return
-			end
+		for combo, callback in actions.once do
+			if not matches_input_combo(combo) then continue end
+			callback(true, instance)
+			return true
 		end
-		for combo, callback in default_actions.continuous do
-			if not active_continuous[combo] and matches_input_combo(combo) then
-				active_continuous[combo] = callback
-				callback(true)
-				return
-			end
+		for combo, callback in actions.continuous do
+			if active_continuous[combo] or not matches_input_combo(combo) then continue end
+			active_continuous[combo] = callback
+			callback(true, instance)
+			return true
 		end
+		return false
 	else
 		for combo, callback in active_continuous do
-			if not matches_input_combo(combo) then
-				active_continuous[combo] = nil
-				callback(false)
-			end
+			if matches_input_combo(combo) then continue end
+			active_continuous[combo] = nil
+			callback(false, instance)
 		end
 	end
 end
 
 local function reset_all_inputs()
+	table.clear(held_inputs)
 	for combo, callback in active_continuous do
 		active_continuous[combo] = nil
 		callback(false)
 	end
-	table.clear(held_inputs)
 end
 
 local function on_input_began(input, processed)
@@ -98,25 +96,24 @@ local function on_input_began(input, processed)
 	const key = get_input_key(input)
 	if not key then return end
 	held_inputs[key] = true
-	if equipped_item and item.handlers[equipped_item.Name] then
-		const handled = item.handlers[equipped_item.Name].input(held_inputs, equipped_item)
-		if handled then return end
+	if equipped_item and item.actions[equipped_item.Name] then
+		if process_inputs(true, item.actions.equipped[equipped_item.Name], equipped_item) then return end
 	end
 	-- just in case current_target was destroyed by item
 	if current_target and current_target:IsDescendantOf(workspace) then
-		if current_target:HasTag(TAG_ITEM) and key == Enum.UserInputType.MouseButton1 then
-			item.pickup(current_target.Name, current_target)
-			return
+		if current_target:HasTag(TAG_ITEM) then
+			if process_inputs(true, item.actions.global[equipped_item.Name], current_target) then return end
 		end
+		if process_inputs(true, interactable.actions[current_target.Name], current_target) then return end
 	end
-	update_default_actions(true)
+	process_inputs(true)
 end
 
 local function on_input_ended(input)
 	const key = get_input_key(input)
 	if not key then return end
 	held_inputs[key] = nil
-	update_default_actions(false)
+	process_inputs(false)
 end
 
 local function get_mouse_target()
