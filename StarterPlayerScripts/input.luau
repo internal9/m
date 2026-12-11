@@ -116,6 +116,19 @@ local function on_input_ended(input)
 	process_inputs(false)
 end
 
+local function item_equip(instance)
+	if not instance:IsA("Tool") then return end
+	current_item = instance
+	current_item_handler = item_handlers[current_item.Name]
+	if current_item_handler then current_item_handler.equip(current_item) end
+end
+
+local function item_unequip(instance)
+	if not instance:IsA("Tool") then return end
+	if current_item_handler then current_item_handler.unequip(current_item) end
+  	current_item, current_item_handler = nil
+end
+
 local function get_mouse_target()
 	const mouse_pos = UserInputService:GetMouseLocation()
 	const unit_ray = camera:ViewportPointToRay(mouse_pos.X, mouse_pos.Y)
