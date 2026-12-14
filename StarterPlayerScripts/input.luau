@@ -10,9 +10,36 @@ const TAG_INTERACTABLE = "Interactable"
 const TAG_ITEM = "Item"
 
 local current_target
+local current_interactable_handler
 
-local function set_input_context()
-	if current_target then highlight.stop(current_target) end
+local function input_context_state(mode)
+	if mode == "default" then
+		contexts.Default.Enabled = true
+		contexts.Menu.Enabled = false
+	elseif mode == "menu" then
+		contexts.Default.Enabled = false
+		contexts.Menu.Enabled = false
+	elseif mode == "hoverstart" then
+		highlight.start(current_target)
+		if current_target:HasTag(TAG_ITEM) then
+			contexts.InteractableHover.Enabled = true
+			current_interactable_handler = item.handlers[current_target.Name]
+			current_interactable_handler.enable("hover")
+			gui.show_controls(current_target.Name, current_target)
+		else	-- static interactable
+			
+		end
+	elseif mode == "hoverend" then
+		highlight.stop(current_target)
+		current_interactable_handler.disable("hover")
+	elseif mode == "itemequip" then
+		current_interactable_handler.disable("equip")
+	elseif mode == "itemunequp" then
+		current_interactable_handler("unequip")
+	elseif mode == "ded" then
+		if current_interactable_handler then current_interactable_handler.disable("abort")
+		contexts.Default.Enabled = false
+	end
 end
 
 local function get_mouse_target()
@@ -28,15 +55,14 @@ end
 local function on_step()
 	const target = get_mouse_target()
 	if target == current_target then
-		if current_target then set_input_context() end
+		if current_target then set_input_context("hoverstart") end
 		return
 	end
 	current_target = target
 	if not current_target then
 		return
 	end
-	highlight.start(current_target)
-	contexts.InteractableHover.Enabled = true
+	set_input_context("hoverend")
 end
 
 --[[
@@ -62,7 +88,7 @@ local function on_character_added(character)
 	local function cleanup()
 		if died_conn then died_conn:Disconnect() end
 		if ancestry_conn then ancestry_conn:Disconnect() end
-		reset_all_inputs()
+		set_input_context("ded")
 	end
 	died_conn = humanoid.Died:Once(cleanup)
 	ancestry_conn = humanoid.AncestryChanged:Once(function()
@@ -78,5 +104,6 @@ local function init()
 	UserInputService.WindowFocusReleased:Connect(reset_all_inputs)
 	if player.Character then on_character_added(player.Character) end
 	player.CharacterAdded:Connect(on_character_added)
+	set_input_context("default")
 end
 init()
