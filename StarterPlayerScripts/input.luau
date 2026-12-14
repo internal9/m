@@ -12,6 +12,8 @@ const TAG_ITEM = "Item"
 local current_target
 local current_interactable_handler
 
+local click_conn
+
 local function input_context_state(mode)
 	if mode == "default" then
 		contexts.Default.Enabled = true
@@ -23,6 +25,10 @@ local function input_context_state(mode)
 		highlight.start(current_target)
 		if current_target:HasTag(TAG_ITEM) then
 			contexts.InteractableHover.Enabled = true
+			click_conn = contexts.InteractAbleHover.LMB.Pressed:Once(function()
+				click_conn = nil
+				
+			end)
 			current_interactable_handler = item.handlers[current_target.Name]
 			current_interactable_handler.enable("hover")
 			gui.show_controls(current_target.Name, current_target)
