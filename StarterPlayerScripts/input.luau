@@ -14,7 +14,18 @@ local current_interactable_handler
 
 local click_conn
 
-local function 
+local function set_pickup_handler()
+	click_conn =
+	contexts.InteractAbleHover.LMB.Pressed:Once(function()
+		click_conn = nil
+		if current_interactable_handler.unique_pickup then
+			current_interactable_handler.unique_pickup()
+		else
+			current_interactable_handler.SOUNDS.PICKUP:Play()
+			current_target.Parent = player.Character.Backpack
+		end
+	end)
+end
 
 local function input_context_state(mode)
 	if mode == "default" then
@@ -27,17 +38,8 @@ local function input_context_state(mode)
 		highlight.start(current_target)
 		if current_target:HasTag(TAG_ITEM) then
 			contexts.InteractableHover.Enabled = true
-			click_conn = contexts.InteractAbleHover.LMB.Pressed:Once(function()
-				click_conn = nil
-				const unique_events = current_interactable_handler.unique
-				if unique_events and unique_events.pickup then
-					unique_events.pickup()
-				else
-					current_interactable_handler.SOUNDS.PICKUP:Play()
-					current_target.Parent = player.Character.Backpack
-				end
-			end)
 			current_interactable_handler = item.handlers[current_target.Name]
+			set_pickup_handler()
 			current_interactable_handler.enable("hover")
 		else	-- static interactable
 			current_interactable_handler.enable()
