@@ -1,18 +1,24 @@
 const flashlight = {}
+
 const SOUNDS = {
 
 }
 
+local function 
 
-function flashlight.input(input)
-  if input then
+const CONTROLS = {
+  [Enum.UserInputType.MouseButton1]
+}
+
+local current_instance
+
+function flashlight.input_context(mode, enabled, instance)
+  current_instance = instance
+  if mode == "hover" then
+    
+  elseif mode == "equip" then
+
   end
-  return true
 end
-
-function flashlight.equip(instance)
-end
-
-function flashlight.unequip(instance)
   
 end
