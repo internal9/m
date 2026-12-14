@@ -14,6 +14,8 @@ local current_interactable_handler
 
 local click_conn
 
+local function 
+
 local function input_context_state(mode)
 	if mode == "default" then
 		contexts.Default.Enabled = true
@@ -37,17 +39,18 @@ local function input_context_state(mode)
 			end)
 			current_interactable_handler = item.handlers[current_target.Name]
 			current_interactable_handler.enable("hover")
-			gui.show_controls(current_target.Name, current_target)
 		else	-- static interactable
-			
+			current_interactable_handler.enable()
 		end
+		gui.show_controls(current_target.Name, current_target)
 	elseif mode == "hoverend" then
 		highlight.stop(current_target)
-		current_interactable_handler.disable("hover")
+		if click_conn then click_conn:Disconnect() click_conn = nil end
+		current_interactable_handler.disable()
 	elseif mode == "itemequip" then
-		current_interactable_handler.disable("equip")
+		current_interactable_handler.enable("equip")
 	elseif mode == "itemunequp" then
-		current_interactable_handler("unequip")
+		current_interactable_handler.disable()
 	elseif mode == "ded" then
 		if current_interactable_handler then current_interactable_handler.disable("abort")
 		contexts.Default.Enabled = false
