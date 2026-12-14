@@ -27,7 +27,13 @@ local function input_context_state(mode)
 			contexts.InteractableHover.Enabled = true
 			click_conn = contexts.InteractAbleHover.LMB.Pressed:Once(function()
 				click_conn = nil
-				
+				const unique_events = current_interactable_handler.unique
+				if unique_events and unique_events.pickup then
+					unique_events.pickup()
+				else
+					current_interactable_handler.SOUNDS.PICKUP:Play()
+					current_target.Parent = player.Character.Backpack
+				end
 			end)
 			current_interactable_handler = item.handlers[current_target.Name]
 			current_interactable_handler.enable("hover")
