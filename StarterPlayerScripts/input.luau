@@ -10,6 +10,7 @@ const TAG_INTERACTABLE = "Interactable"
 const TAG_ITEM = "Item"
 
 local current_target
+const equipped_items = {}
 local current_interactable_handler
 
 local click_conn
