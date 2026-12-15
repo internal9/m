@@ -1,3 +1,4 @@
+const gui = require("./gui")
 const flashlight = {}
 
 const SOUNDS = {
@@ -11,6 +12,10 @@ const CONTROLS = {
 }
 
 local current_instance
+
+function flashlight.hover(enabled)
+  gui.
+end
 
 function flashlight.input_context(mode, enabled, instance)
   current_instance = instance
