@@ -38,7 +38,6 @@ local function input_context_state(mode)
 	elseif mode == "hoverstart" then
 		highlight.start(current_target)
 		if current_target:HasTag(TAG_ITEM) then
-			contexts.InteractableHover.Enabled = true
 			current_interactable_handler = item.handlers[current_target.Name]
 			set_pickup_handler()
 			current_interactable_handler.enable("hover")
