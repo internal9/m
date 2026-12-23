@@ -43,6 +43,7 @@ local function input_context_state(mode)
 			set_pickup_handler()
 			current_interactable_handler.enable("hover")
 		else	-- static interactable
+			current_interactable_handler = interactle.handlers[current_target.Name]
 			current_interactable_handler.enable()
 		end
 		gui.show_controls(current_target.Name, current_target)
