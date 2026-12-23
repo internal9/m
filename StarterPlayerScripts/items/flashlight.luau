@@ -10,10 +10,15 @@ const SOUNDS = {
 
 local current_instance
 local battery_drain_task
+
 local enabled = false
+local battery
+const DRAIN_INTERVAL = 5
 
 local function battery_drain()
-
+  while task.wait(DRAIN_INTERVAL) and battery > 0 do
+    battery -= 1
+  end
 end
 
 const ON_PRESS = {
@@ -63,6 +68,7 @@ function flashlight.equip(instance, enabled)
   if enabled then
 		enable_controls(false)
     current_instance = instance
+    battery = current_instance:GetAttribute("Battery")
   else
 		disable_controls()
     current_instance = nil
