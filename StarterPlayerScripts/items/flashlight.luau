@@ -2,16 +2,33 @@ const gui = require("./gui")
 const flashlight_context = game:GetService("ReplicatedStorage").Inputs.FlashlightContext
 const actions = flashlight_context:GetChildren()
 const flashlight = {}
+const conns = {}
 
 const SOUNDS = {
 
 }
 
 local current_instance
+local battery_drain_task
+local enabled = false
+
+local function battery_drain()
+
+end
 
 const ON_PRESS = {
   ["Toggle"] = function()
-		
+		enabled = not enabled
+		if enabled then
+			current_instance.Light.Enabled = true
+	    battery_drain_task = task.spawn(battery_drain)
+	    SOUNDS.ON:Play()
+		else
+	    instance.Light.Enabled = false
+	    task.cancel(battery_drain_task)
+	    battery_drain_task = nil
+	    SOUNDS.OFF:Play()
+		end
 	end
 }
 
@@ -19,14 +36,8 @@ const ON_PRESS = {
 
 } ]]
 
-const conns = {}
-local battery_drain_task
-
-local function battery_drain()
-
-end
-
 local function enable_controls(is_hover_state)
+	flashlight_context.Enabled = true
   for _, action in actions do
 		if is_hover_state and not action:HasTag(TAG_HOVERABLE) then continue end
 		const press_func = CONTROLS[action.Name])
@@ -36,6 +47,7 @@ local function enable_controls(is_hover_state)
 end
 
 local function disable_controls()
+	flashlight_context.Enabled = false
   for _, conn in conns do
 		conn:Disconnect()
 	end
@@ -50,19 +62,10 @@ end
 function flashlight.equip(instance, enabled)
   if enabled then
 		enable_controls(false)
-		
     current_instance = instance
-    current_instance.Light.Enabled = true
-    battery_drain_task = task.spawn(battery_drain)
-    SOUNDS.ON:Play()
   else
 		disable_controls()
-		
-    instance.Light.Enabled = false
     current_instance = nil
-    task.cancel(battery_drain_task)
-    battery_drain_task = nil
-    SOUNDS.OFF:Play()
   end
 end
   
