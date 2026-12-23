@@ -9,11 +9,15 @@ const SOUNDS = {
 
 local current_instance
 
-const ACTIONS = {
+const ON_PRESS = {
   ["Toggle"] = function()
 		
 	end
 }
+
+--[[ const ON_RELEASE = {
+
+} ]]
 
 const conns = {}
 local battery_drain_task
@@ -25,7 +29,9 @@ end
 local function enable_controls(is_hover_state)
   for _, action in actions do
 		if is_hover_state and not action:HasTag(TAG_HOVERABLE) then continue end
-		table.insert(conns, action.Pressed:Connect(CONTROLS[action.Name]))
+		const press_func = CONTROLS[action.Name])
+		table.insert(conns, action.KeyBinding.Pressed:Connect(func)
+		table.insert(conns, action.GamepadBinding.Pressed:Connect(func)
 	end
 end
 
